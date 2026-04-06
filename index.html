@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motoboy Pro Turbo</title>
+<meta name="theme-color" content="#081120">
+<style>
+:root{
+  --bg:#081120;--card:#0f1b33;--card2:#13213d;--line:#26385f;
+  --text:#eef4ff;--muted:#a8b7d8;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+  --blue:#38bdf8;--purple:#8b5cf6;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#040913,#081120 35%,#0b1426 100%);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(139,92,246,.16));border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px}
+h1,h2,h3{margin:0 0 10px}
+p{margin:0}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat,.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid rgba(255,255,255,.07);border-radius:18px}
+.stat{padding:16px}
+.label{font-size:13px;color:var(--muted)}
+.value{font-size:30px;font-weight:700;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:16px}
+.card{padding:16px}
+.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-12{grid-column:span 12}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.span-8,.span-6,.span-4{grid-column:span 12}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+.row{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.row>div{grid-column:span 12}
+.row.cols-2>div{grid-column:span 6}
+.row.cols-3>div{grid-column:span 4}
+.row.cols-4>div{grid-column:span 3}
+@media(max-width:700px){.row.cols-2>div,.row.cols-3>div,.row.cols-4>div{grid-column:span 12}}
+label{display:block;font-size:14px;margin:10px 0 6px;color:#dfe8ff}
+input,select,button{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#09111f;color:var(--text);font-size:15px}
+button{cursor:pointer;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--purple));border:none}
+button.secondary{background:#1a2a4d;border:1px solid #314978}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.toolbar button{width:auto}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.good{background:rgba(34,197,94,.15);color:#93f5b0}
+.warn{background:rgba(245,158,11,.15);color:#ffd678}
+.bad{background:rgba(239,68,68,.15);color:#ffbcbc}
+.info{background:rgba(56,189,248,.15);color:#9be8ff}
+.alert{margin-top:14px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.07)}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;font-size:14px}
+th{color:#dbe7ff}
+.list{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#09111f;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="pill info">Site estável</span>
+    <h1>Motoboy Pro Turbo</h1>
+    <p class="muted">Painel profissional para meta diária, analisador de corrida, lucro estimado e ranking dos apps.</p>
+    <div class="toolbar">
+      <button class="secondary" onclick="document.getElementById('analisar').scrollIntoView({behavior:'smooth'})">Analisar corrida</button>
+      <button class="secondary" onclick="document.getElementById('registrar').scrollIntoView({behavior:'smooth'})">Registrar corrida</button>
+      <button class="secondary" onclick="document.getElementById('ranking').scrollIntoView({behavior:'smooth'})">Ranking</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Ganhos do dia</div><div class="value" id="sGanhos">R$ 0,00</div></div>
+    <div class="stat"><div class="label">Lucro estimado</div><div class="value" id="sLucro">R$ 0,00</div></div>
+    <div class="stat"><div class="label">R$/hora</div><div class="value" id="sHora">R$ 0,00</div></div>
+    <div class="stat"><div class="label">Meta restante</div><div class="value" id="sRestante">R$ 0,00</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card span-8">
+      <h2>Modo bater meta</h2>
+      <div class="row cols-4">
+        <div><label>Meta diária (R$)</label><input id="meta" type="number" value="500"></div>
+        <div><label>Horas planejadas</label><input id="horas" type="number" value="11"></div>
+        <div><label>Consumo (km/L)</label><input id="consumo" type="number" value="41"></div>
+        <div><label>Gasolina (R$/L)</label><input id="gasolina" type="number" value="5.89" step="0.01"></div>
+      </div>
+      <div class="toolbar"><button onclick="salvarConfig()">Salvar configurações</button></div>
+      <div id="coach" class="alert warn">Salve as configurações e registre corridas para acompanhar sua meta.</div>
+    </div>
+
+    <div class="card span-4" id="analisar">
+      <h2>Analisar corrida</h2>
+      <div class="row cols-2">
+        <div><label>Valor (R$)</label><input id="aValor" type="number" step="0.01"></div>
+        <div><label>Km</label><input id="aKm" type="number" step="0.1"></div>
+        <div><label>Min</label><input id="aMin" type="number"></div>
+        <div><label>App</label><select id="aApp"><option>iFood</option><option>Uber</option><option>99</option><option>Rappi</option><option>Keeta</option><option>Outro</option></select></div>
+      </div>
+      <div class="toolbar"><button onclick="analisar()">Analisar agora</button></div>
+      <div id="resultado" class="alert info">Preencha os dados para ver se compensa.</div>
+    </div>
+
+    <div class="card span-8" id="registrar">
+      <h2>Registrar corrida</h2>
+      <div class="row cols-4">
+        <div><label>Valor (R$)</label><input id="rValor" type="number" step="0.01"></div>
+        <div><label>Km</label><input id="rKm" type="number" step="0.1"></div>
+        <div><label>Min</label><input id="rMin" type="number"></div>
+        <div><label>App</label><select id="rApp"><option>iFood</option><option>Uber</option><option>99</option><option>Rappi</option><option>Keeta</option><option>Outro</option></select></div>
+      </div>
+      <div class="row cols-2">
+        <div><label>Gorjeta (R$)</label><input id="rTip" type="number" step="0.01" value="0"></div>
+        <div><label>Observação</label><input id="rObs" type="text"></div>
+      </div>
+      <div class="toolbar">
+        <button onclick="registrar()">Salvar corrida</button>
+        <button class="secondary" onclick="exportar()">Exportar backup</button>
+        <button class="secondary" onclick="limpar()">Limpar dia</button>
+      </div>
+    </div>
+
+    <div class="card span-4" id="ranking">
+      <h2>Ranking dos apps</h2>
+      <div id="rankingBox" class="list"></div>
+    </div>
+
+    <div class="card span-12">
+      <h2>Relatório do dia</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>App</th><th>Total</th><th>Km</th><th>Min</th><th>R$/km</th><th>R$/h</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Motoboy Pro Turbo • Salvo no navegador • Feito para celular</div>
+</div>
+
+<script>
+const KCFG='mpt_cfg_final', KRUN='mpt_runs_final';
+const el=id=>document.getElementById(id);
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const n=v=>Number(v||0);
+
+function cfg(){return JSON.parse(localStorage.getItem(KCFG)||'{"meta":500,"horas":11,"consumo":41,"gasolina":5.89}');}
+function runs(){return JSON.parse(localStorage.getItem(KRUN)||'[]');}
+function saveCfgObj(o){localStorage.setItem(KCFG,JSON.stringify(o))}
+function saveRuns(a){localStorage.setItem(KRUN,JSON.stringify(a))}
+
+function statusClass(rpkm,rph){
+  if(rpkm>=2 && rph>=30) return ['BOA','good'];
+  if(rpkm>=1.5 && rph>=22) return ['CUIDADO','warn'];
+  return ['NÃO COMPENSA','bad'];
+}
+
+function salvarConfig(){
+  saveCfgObj({meta:n(el('meta').value)||500,horas:n(el('horas').value)||11,consumo:n(el('consumo').value)||41,gasolina:n(el('gasolina').value)||5.89});
+  atualizar();
+  alert('Configurações salvas.');
+}
+
+function analisar(){
+  const valor=n(el('aValor').value), km=n(el('aKm').value), min=n(el('aMin').value);
+  if(!valor||!km||!min){el('resultado').className='alert info'; el('resultado').textContent='Preencha valor, km e minutos.'; return;}
+  const rpkm=valor/km, rph=valor/(min/60), [txt,cls]=statusClass(rpkm,rph);
+  let dica = txt==='BOA' ? 'Boa corrida para manter sua média.' : txt==='CUIDADO' ? 'Aceite com cuidado, principalmente fora de horário forte.' : 'Melhor recusar e esperar outra.';
+  el('resultado').className='alert '+cls;
+  el('resultado').innerHTML=`<strong>${txt}</strong><br>R$/km: ${money(rpkm)} • R$/hora: ${money(rph)}<br><span class="muted">${dica}</span>`;
+}
+
+function registrar(){
+  const valor=n(el('rValor').value), km=n(el('rKm').value), min=n(el('rMin').value);
+  if(!valor||!km||!min){alert('Preencha valor, km e minutos.');return;}
+  const arr=runs();
+  arr.unshift({
+    id:Date.now(),
+    hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    valor,km,min,tip:n(el('rTip').value)||0,app:el('rApp').value,obs:el('rObs').value.trim()
+  });
+  saveRuns(arr);
+  ['rValor','rKm','rMin','rObs'].forEach(id=>el(id).value='');
+  el('rTip').value='0';
+  atualizar();
+}
+
+function excluirItem(id){saveRuns(runs().filter(x=>x.id!==id)); atualizar();}
+function limpar(){if(confirm('Limpar corridas do dia?')){localStorage.removeItem(KRUN); atualizar();}}
+
+function exportar(){
+  const blob=new Blob([JSON.stringify({config:cfg(),corridas:runs()},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='motoboy-pro-backup.json'; a.click();
+}
+
+function atualizar(){
+  const c=cfg();
+  el('meta').value=c.meta; el('horas').value=c.horas; el('consumo').value=c.consumo; el('gasolina').value=c.gasolina;
+  const arr=runs();
+  const ganhos=arr.reduce((s,r)=>s+r.valor+(r.tip||0),0);
+  const min=arr.reduce((s,r)=>s+r.min,0);
+  const km=arr.reduce((s,r)=>s+r.km,0);
+  const combustivel=c.consumo>0?(km/c.consumo)*c.gasolina:0;
+  const lucro=ganhos-combustivel;
+  const hora=min>0?ganhos/(min/60):0;
+  const restante=Math.max(0,c.meta-ganhos);
+
+  el('sGanhos').textContent=money(ganhos);
+  el('sLucro').textContent=money(lucro);
+  el('sHora').textContent=money(hora);
+  el('sRestante').textContent=money(restante);
+
+  const metaHora=c.horas>0?c.meta/c.horas:0;
+  const coach=el('coach');
+  if(ganhos>=c.meta){coach.className='alert good'; coach.textContent='Meta batida. Agora foque em corridas boas e proteja o lucro.';}
+  else if(hora>=metaHora && hora>0){coach.className='alert good'; coach.textContent=`Você está bem. Sua média atual é ${money(hora)}/hora.`;}
+  else if(hora>0){coach.className='alert warn'; coach.textContent=`Você está abaixo da meta. Tente buscar pelo menos ${money(metaHora)}/hora.`;}
+  else {coach.className='alert info'; coach.textContent='Registre corridas para acompanhar sua meta do dia.';}
+
+  const tbody=el('tbody');
+  tbody.innerHTML='';
+  arr.forEach(r=>{
+    const total=r.valor+(r.tip||0), rpkm=total/r.km, rph=total/(r.min/60), [txt,cls]=statusClass(rpkm,rph);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.hora}</td><td>${r.app}</td><td>${money(total)}</td><td>${r.km.toFixed(1)}</td><td>${r.min}</td><td>${money(rpkm)}</td><td>${money(rph)}</td><td><span class="pill ${cls}">${txt}</span></td><td><button class="secondary" onclick="excluirItem(${r.id})">Excluir</button></td>`;
+    tbody.appendChild(tr);
+  });
+
+  const rank=el('rankingBox');
+  if(!arr.length){rank.innerHTML='<div class="muted">Ainda não há corridas registradas.</div>'; return;}
+  const map={};
+  arr.forEach(r=>{
+    const total=r.valor+(r.tip||0);
+    map[r.app]??={ganhos:0,km:0,min:0,qtd:0};
+    map[r.app].ganhos+=total; map[r.app].km+=r.km; map[r.app].min+=r.min; map[r.app].qtd+=1;
+  });
+  const items=Object.entries(map).map(([app,v])=>({app,qtd:v.qtd,ganhos:v.ganhos,rpkm:v.ganhos/v.km,rph:v.ganhos/(v.min/60)})).sort((a,b)=>b.rph-a.rph);
+  rank.innerHTML=items.map(i=>{
+    const [txt,cls]=statusClass(i.rpkm,i.rph);
+    return `<div class="item"><div><strong>${i.app}</strong><br><span class="muted">${i.qtd} corridas • ${money(i.ganhos)}</span><br><span class="muted">R$/km: ${money(i.rpkm)} • R$/h: ${money(i.rph)}</span></div><span class="pill ${cls}">${txt}</span></div>`;
+  }).join('');
+}
+atualizar();
+</script>
+</body>
+</html>
